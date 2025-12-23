@@ -1,0 +1,106 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ task.title }} - Task Management System{% endblock %}
+
+{% block content %}
+<a href="{% url 'task_list' %}" class="back-link">← Back to Tasks</a>
+
+<div class="page-header flex justify-between items-center">
+    <div>
+        <h2>{{ task.title }}</h2>
+        <p class="text-muted">Task #{{ task.id }}</p>
+    </div>
+    <div class="btn-group">
+        {% if can_edit %}
+            <a href="{% url 'task_edit' task.pk %}" class="btn btn-secondary">Edit Task</a>
+        {% endif %}
+        {% if can_delete %}
+            <a href="{% url 'task_delete' task.pk %}" class="btn btn-danger">Delete Task</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h3>Task Details</h3>
+    </div>
+    <div class="card-body">
+        <dl class="detail-grid">
+            <dt>Status</dt>
+            <dd><span class="badge badge-{{ task.status|slugify }}">{{ task.get_status_display }}</span></dd>
+            
+            <dt>Priority</dt>
+            <dd><span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }}</span></dd>
+            
+            <dt>Executor</dt>
+            <dd>
+                {% if task.executor %}
+                    <a href="{% url 'executor_detail' task.executor.pk %}">{{ task.executor }}</a>
+                {% else %}
+                    <span class="text-muted">Unassigned</span>
+                {% endif %}
+            </dd>
+            
+            <dt>Due Date</dt>
+            <dd>{{ task.due_date|default:"Not set" }}</dd>
+            
+            <dt>Created By</dt>
+            <dd>{{ task.created_by.username }}</dd>
+            
+            <dt>Created At</dt>
+            <dd>{{ task.created_at }}</dd>
+            
+            <dt>Updated At</dt>
+            <dd>{{ task.updated_at }}</dd>
+            
+            <dt>Description</dt>
+            <dd>{{ task.description|default:"No description"|linebreaks }}</dd>
+        </dl>
+    </div>
+</div>
+
+<!-- Comments Section -->
+<div class="card">
+    <div class="card-header">
+        <h3>Comments ({{ comments.count }})</h3>
+    </div>
+    <div class="card-body">
+        {% if comments %}
+        <div class="comment-list">
+            {% for comment in comments %}
+            <div class="comment">
+                <div class="comment-header">
+                    <div>
+                        <span class="comment-author">{{ comment.author.username }}</span>
+                        <span class="comment-date">{{ comment.created_at }}</span>
+                    </div>
+                    {% if comment.author == user or is_manager %}
+                        <form method="post" action="{% url 'comment_delete' comment.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link btn-sm danger" onclick="return confirm('Delete this comment?');">Delete</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="comment-content">
+                    {{ comment.content|linebreaks }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center" style="padding: 24px;">No comments yet. Be the first to comment!</p>
+        {% endif %}
+
+        <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border-color);">
+
+        <h4 style="margin-bottom: 16px; font-weight: 600;">Add Comment</h4>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <textarea name="content" rows="3" placeholder="Write your comment..." required></textarea>
+            </div>
+            <button type="submit" name="add_comment" class="btn btn-primary">Post Comment</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

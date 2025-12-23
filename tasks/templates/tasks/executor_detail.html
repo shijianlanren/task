@@ -1,0 +1,88 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ executor }} - Task Management System{% endblock %}
+
+{% block content %}
+<a href="{% url 'executor_list' %}" class="back-link">← Back to Executors</a>
+
+<div class="page-header flex justify-between items-center">
+    <div>
+        <h2>{{ executor }}</h2>
+        <p class="text-muted">Executor #{{ executor.id }}</p>
+    </div>
+    {% if is_manager %}
+    <div class="btn-group">
+        <a href="{% url 'executor_edit' executor.pk %}" class="btn btn-secondary">Edit</a>
+        <a href="{% url 'executor_delete' executor.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h3>Executor Details</h3>
+    </div>
+    <div class="card-body">
+        <dl class="detail-grid">
+            <dt>Username</dt>
+            <dd>{{ executor.user.username }}</dd>
+            
+            <dt>Full Name</dt>
+            <dd>{{ executor.user.get_full_name|default:"Not provided" }}</dd>
+            
+            <dt>Email</dt>
+            <dd>{{ executor.user.email|default:"Not provided" }}</dd>
+            
+            <dt>Department</dt>
+            <dd>{{ executor.department|default:"Not specified" }}</dd>
+            
+            <dt>Phone</dt>
+            <dd>{{ executor.phone|default:"Not provided" }}</dd>
+            
+            <dt>Joined</dt>
+            <dd>{{ executor.created_at }}</dd>
+        </dl>
+    </div>
+</div>
+
+<!-- Assigned Tasks -->
+<div class="card">
+    <div class="card-header">
+        <h3>Assigned Tasks ({{ tasks.count }})</h3>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>#{{ task.id }}</td>
+                    <td><a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a></td>
+                    <td>
+                        <span class="badge badge-{{ task.status|slugify }}">{{ task.get_status_display }}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    </td>
+                    <td>{{ task.due_date|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <p class="text-muted text-center" style="padding: 24px;">No tasks assigned to this executor.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

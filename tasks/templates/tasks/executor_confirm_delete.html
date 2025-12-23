@@ -1,0 +1,36 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Delete Executor - Task Management System{% endblock %}
+
+{% block content %}
+<a href="{% url 'executor_detail' executor.pk %}" class="back-link">← Back to Executor</a>
+
+<div class="page-header">
+    <h2>Delete Executor</h2>
+</div>
+
+<div class="card" style="max-width: 500px;">
+    <div class="card-body text-center">
+        <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
+        <h3 style="margin-bottom: 8px;">Are you sure?</h3>
+        <p class="text-muted" style="margin-bottom: 16px;">
+            You are about to delete the executor:<br>
+            <strong style="color: var(--text-primary);">{{ executor }}</strong>
+        </p>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 24px;">
+            Note: This will not delete the associated user account.
+        </p>
+        <p style="color: var(--danger-color); font-size: 0.875rem; margin-bottom: 24px;">
+            This action cannot be undone.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="btn-group" style="justify-content: center;">
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                <a href="{% url 'executor_detail' executor.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

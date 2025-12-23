@@ -1,0 +1,50 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ title }} - Task Management System{% endblock %}
+
+{% block content %}
+<a href="{% url 'executor_list' %}" class="back-link">← Back to Executors</a>
+
+<div class="page-header">
+    <h2>{{ title }}</h2>
+    <p class="text-muted">{% if executor %}Update executor information{% else %}Add a new executor{% endif %}</p>
+</div>
+
+<div class="card" style="max-width: 500px;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_user">User</label>
+                <select name="user" id="id_user" required>
+                    <option value="">— Select User —</option>
+                    {% for user in form.fields.user.queryset %}
+                        <option value="{{ user.pk }}" {% if form.user.value|stringformat:"s" == user.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ user.username }} {% if user.get_full_name %}({{ user.get_full_name }}){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.user.errors %}
+                    <p style="color: var(--danger-color); font-size: 0.875rem; margin-top: 4px;">{{ form.user.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_department">Department</label>
+                <input type="text" name="department" id="id_department" value="{{ form.department.value|default:'' }}" placeholder="e.g., Development, Design, QA">
+            </div>
+
+            <div class="form-group">
+                <label for="id_phone">Phone</label>
+                <input type="text" name="phone" id="id_phone" value="{{ form.phone.value|default:'' }}" placeholder="e.g., +1-555-0001">
+            </div>
+
+            <div class="btn-group" style="margin-top: 24px;">
+                <button type="submit" class="btn btn-primary">Save Executor</button>
+                <a href="{% url 'executor_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

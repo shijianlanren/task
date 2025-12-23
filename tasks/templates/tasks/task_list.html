@@ -1,0 +1,117 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Tasks - Task Management System{% endblock %}
+
+{% block content %}
+<div class="page-header flex justify-between items-center">
+    <div>
+        <h2>Tasks</h2>
+        <p class="text-muted">Manage and track all your tasks</p>
+    </div>
+    <a href="{% url 'task_create' %}" class="btn btn-primary">
+        + Create Task
+    </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="get" class="form-inline">
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+                <option value="">All Status</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Priority</label>
+            <select name="priority">
+                <option value="">All Priority</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if current_priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="btn-group">
+            <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            <a href="{% url 'task_list' %}" class="btn btn-link btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Task Table -->
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Executor</th>
+                    <th>Due Date</th>
+                    <th>Created By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in page_obj %}
+                <tr>
+                    <td>#{{ task.id }}</td>
+                    <td><a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a></td>
+                    <td>
+                        <span class="badge badge-{{ task.status|slugify }}">{{ task.get_status_display }}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    </td>
+                    <td>{{ task.executor|default:"—" }}</td>
+                    <td>{{ task.due_date|default:"—" }}</td>
+                    <td>{{ task.created_by.username }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'task_detail' task.pk %}" class="btn btn-link btn-sm">View</a>
+                            {% if is_manager or task.created_by == user %}
+                                <a href="{% url 'task_edit' task.pk %}" class="btn btn-link btn-sm">Edit</a>
+                            {% endif %}
+                            {% if is_manager %}
+                                <a href="{% url 'task_delete' task.pk %}" class="btn btn-link btn-sm danger">Delete</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <p>No tasks found</p>
+                            <a href="{% url 'task_create' %}" class="btn btn-primary">Create your first task</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if current_status %}&status={{ current_status }}{% endif %}{% if current_priority %}&priority={{ current_priority }}{% endif %}">First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_priority %}&priority={{ current_priority }}{% endif %}">Previous</a>
+        {% endif %}
+        
+        <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_priority %}&priority={{ current_priority }}{% endif %}">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_priority %}&priority={{ current_priority }}{% endif %}">Last</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
